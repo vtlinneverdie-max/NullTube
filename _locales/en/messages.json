@@ -1,0 +1,8 @@
+{
+  "extDescription": {
+    "message": "Filter unwanted YouTube channels and low-quality videos at the data layer with zero leftovers and zero network connections."
+  },
+  "actionTitle": {
+    "message": "NullTube"
+  }
+}

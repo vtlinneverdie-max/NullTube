@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title data-i18n="page.title">NullTube</title>
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --panel: #1a1a1a;
+    --panel-hover: #222222;
+    --input-bg: #121212;
+    --line: #2d2d2d;
+    --line-hover: #424242;
+    --text: #f1f1f1;
+    --dim: #a0a0a0;
+    --accent: #3ea6ff;
+    --accent-dim: rgba(62, 166, 255, .14);
+    --ok: #3fb950;
+    --warn: #e3b341;
+    --bad: #f85149;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.65 "Segoe UI", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px 64px; }
+
+  /* --- 頂部標題列 --- */
+  header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 20px 24px 8px; max-width: 760px; margin: 0 auto;
+  }
+  header img { width: 28px; height: 28px; border-radius: 6px; }
+  header b { font-size: 19px; letter-spacing: -.01em; }
+  header .ver {
+    color: var(--dim); font-size: 12px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px;
+  }
+  header .spacer { flex: 1; }
+  header .gh {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 11px; border-radius: 999px; cursor: pointer;
+    background: var(--panel); color: var(--dim); border: 1px solid var(--line);
+    font: inherit; font-size: 12.5px; text-decoration: none; transition: .15s;
+  }
+  header .gh:hover { color: var(--text); border-color: var(--line-hover); background: var(--panel-hover); }
+
+  /* 一鍵語言切換膠囊 */
+  header .lang {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 12px; border-radius: 999px; cursor: pointer;
+    background: var(--panel); color: var(--dim); border: 1px solid var(--line);
+    font: inherit; font-size: 12.5px; transition: .15s;
+  }
+  header .lang:hover { color: var(--text); border-color: var(--line-hover); background: var(--panel-hover); }
+  header .lang .on { color: var(--accent); font-weight: 600; }
+
+  /* --- 分頁導覽列 --- */
+  nav {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    border-bottom: 1px solid var(--line); margin: 12px 0 0;
+    position: sticky; top: 0; background: var(--bg); z-index: 5;
+    padding-top: 4px;
+  }
+  nav button {
+    padding: 10px 16px; border: 0; border-bottom: 2px solid transparent;
+    background: none; color: var(--dim); cursor: pointer;
+    font: inherit; font-size: 13.5px; font-weight: 500; transition: color .15s;
+  }
+  nav button:hover { color: var(--text); }
+  nav button.on { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+
+  section { display: none; padding-top: 22px; }
+  section.on { display: block; }
+  h2 { font-size: 15.5px; margin: 0 0 4px; font-weight: 600; }
+  h2 .n { color: var(--dim); font-weight: 400; font-size: 13px; }
+  .subhead { font-size: 15px; font-weight: 600; margin: 28px 0 4px; }
+  .hint { color: var(--dim); font-size: 13px; margin: 0 0 14px; }
+
+  /* --- 現代膠囊撥桿開關 --- */
+  input[type="checkbox"].toggle {
+    appearance: none; -webkit-appearance: none;
+    width: 38px; height: 22px; border-radius: 999px;
+    background: #3a3a3a; position: relative; cursor: pointer;
+    flex: none; margin: 0; transition: background .18s ease;
+  }
+  input[type="checkbox"].toggle::after {
+    content: ''; position: absolute; top: 3px; left: 3px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: #fff; transition: transform .18s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .4);
+  }
+  input[type="checkbox"].toggle:checked { background: var(--accent); }
+  input[type="checkbox"].toggle:checked::after { transform: translateX(16px); }
+  input[type="checkbox"].toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* --- 開關卡片(外框是 div,「?」在 label 外面,避免點說明誤觸開關)--- */
+  .sw {
+    display: flex; gap: 12px; align-items: center;
+    padding: 13px 16px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px;
+    transition: border-color .15s;
+  }
+  .sw:hover { border-color: var(--line-hover); }
+  .sw > label { flex: 1; cursor: pointer; font-weight: 500; }
+  .sw input[type="number"] {
+    width: 88px; height: auto; margin: 0 4px; font-weight: 500;
+    background: var(--input-bg); color: var(--text);
+    border: 1px solid var(--line); border-radius: 7px;
+    padding: 3px 8px; font: inherit; text-align: center;
+  }
+  .sw input[type="number"]:disabled { opacity: .4; }
+
+  /* --- 通用控制項 --- */
+  textarea, input[type="search"] {
+    width: 100%; background: var(--panel); color: var(--text);
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 13px; font: inherit; line-height: 1.65; transition: border-color .15s;
+  }
+  textarea { min-height: 160px; resize: vertical; }
+  input[type="search"] { padding: 8px 13px; }
+  textarea:focus, input:focus, select:focus { outline: 0; border-color: var(--accent); }
+
+  button.act {
+    padding: 8px 16px; border-radius: 8px; cursor: pointer;
+    background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    font: inherit; font-size: 13px; font-weight: 500; transition: .15s;
+  }
+  button.act:hover { background: var(--panel-hover); border-color: var(--line-hover); }
+  button.act.primary {
+    background: var(--accent); border-color: var(--accent); color: #090d16; font-weight: 600;
+  }
+  button.act.primary:hover { filter: brightness(1.08); }
+  button.act.danger { border-color: #5c2626; color: #ff9d9d; }
+  button.act.danger:hover { background: #361719; border-color: #7d3333; }
+  button.act:disabled { opacity: .38; cursor: default; filter: none; }
+  button.act:disabled:hover { background: var(--panel); border-color: var(--line); }
+  .bar { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+
+  .said { font-size: 12.5px; color: var(--ok); }
+  .said.warn { color: var(--warn); }
+
+  #tab-guide .body p { margin: 0 0 8px; line-height: 1.75; }
+  #tab-guide .body p:last-child { margin-bottom: 0; }
+  #tab-guide code {
+    background: var(--input-bg); border: 1px solid var(--line); border-radius: 5px;
+    padding: 1px 6px; font-size: 12.5px;
+  }
+  #tab-guide a { color: var(--accent); text-decoration: none; }
+  #tab-guide a:hover { text-decoration: underline; }
+
+  [hidden] { display: none !important; }
+
+  /* --- 規則分頁(僅舊有分頁存在時顯示)--- */
+  .pgs {
+    display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .pgs .p {
+    padding: 6px 12px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 13px;
+    background: var(--panel); color: var(--dim); border: 1px solid var(--line);
+  }
+  .pgs .p:hover { color: var(--text); border-color: var(--line-hover); }
+  .pgs .p.on { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+  .pgs .p .c { color: var(--dim); font-size: 11.5px; margin-left: 5px; }
+  .pgs .p.on .c { color: var(--accent); }
+  .pgs .sub { color: var(--accent); font-size: 11px; margin-left: 5px; }
+  .pgs .add { border-style: dashed; }
+  .pgs .sp { flex: 1; }
+
+  .banner {
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    padding: 11px 14px; margin-bottom: 12px; border-radius: 10px;
+    background: #261f0d; border: 1px solid #5c4718; color: var(--warn); font-size: 12.5px;
+  }
+  .banner b { color: #fff; }
+
+  /* --- 黑名單清單 --- */
+  .tools { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .tools input[type="search"] { flex: 1; }
+  .tools select, .bar select {
+    background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    border-radius: 10px; padding: 8px 11px; font: inherit; font-size: 13px;
+  }
+  .rows { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); }
+  .r {
+    display: flex; gap: 12px; align-items: center;
+    padding: 10px 14px; border-bottom: 1px solid #242424;
+  }
+  .r:last-child { border-bottom: 0; }
+  .r:hover { background: var(--panel-hover); }
+  .r > input { margin: 0; width: 15px; height: 15px; accent-color: var(--accent); flex: none; cursor: pointer; }
+  .r .who { flex: 1; min-width: 0; }
+  .r .nm { color: var(--text); font-weight: 500; word-break: break-word; display: block; }
+  .r .id { color: var(--dim); font-size: 11.5px; word-break: break-all; display: block; }
+  .r .x {
+    padding: 4px 12px; font-size: 12px; font-family: inherit; flex: none;
+    background: transparent; color: var(--dim); border: 1px solid var(--line);
+    border-radius: 999px; cursor: pointer; transition: .15s;
+  }
+  .r .x:hover { background: #361719; color: #ff9d9d; border-color: #6e2a2a; }
+  .flag {
+    display: inline-block; background: #33270d; color: var(--warn);
+    border-radius: 4px; padding: 0 6px; margin-left: 6px; font-size: 11px; font-weight: 400;
+  }
+  .empty { padding: 36px 20px; text-align: center; color: var(--dim); background: var(--panel); }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; padding: 14px 16px; margin-bottom: 10px;
+  }
+  .card h3 { margin: 0 0 6px; font-size: 13.5px; }
+  .card p { margin: 0 0 6px; color: var(--dim); font-size: 12.5px; }
+  .card p:last-child { margin-bottom: 0; }
+  .card b.hl { color: var(--text); }
+
+  /* ① 滑鼠/鍵盤說明徽章 */
+  .q {
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; flex: none; margin-left: 7px; vertical-align: 1px;
+    border: 1px solid var(--line); border-radius: 50%;
+    color: var(--dim); font-size: 11px; font-weight: 500; font-style: normal;
+    cursor: help; user-select: none; transition: .15s;
+  }
+  .q:hover, .q:focus { border-color: var(--accent); color: var(--accent); outline: 0; }
+  .q .tip {
+    display: none; position: absolute; top: 25px; right: -4px; z-index: 20;
+    width: 340px; max-width: 68vw; padding: 12px 14px; text-align: left;
+    background: #141414; border: 1px solid var(--line-hover); border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .65);
+    color: var(--dim); font-size: 12.5px; line-height: 1.7; cursor: default;
+  }
+  .q:hover .tip, .q:focus .tip { display: block; }
+  .q .tip b { color: var(--text); }
+  .q .tip p { margin: 6px 0 0; }
+
+  /* ② 摺疊說明卡 */
+  details.card { padding: 0; }
+  details.card > summary {
+    list-style: none; cursor: pointer; padding: 13px 16px;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 14px; font-weight: 600; color: var(--text); border-radius: 12px;
+  }
+  details.card > summary::-webkit-details-marker { display: none; }
+  details.card > summary::after {
+    content: '展開'; margin-left: auto; color: var(--dim);
+    font-size: 12px; font-weight: 400;
+  }
+  details.card[open] > summary::after { content: '收起'; }
+  html[data-lang="en"] details.card > summary::after { content: 'Show'; }
+  html[data-lang="en"] details.card[open] > summary::after { content: 'Hide'; }
+  details.card > summary:hover { background: var(--panel-hover); }
+  details.card[open] > summary { border-radius: 12px 12px 0 0; }
+  details.card > .body { padding: 0 16px 15px; }
+  details.card > .body p { margin: 0 0 6px; color: var(--dim); font-size: 13px; }
+  details.card > .body p:last-child { margin-bottom: 0; }
+</style>
+</head>
+<body>
+  <header>
+    <img src="../../assets/icons/icon48.png" alt="">
+    <b>NullTube</b>
+    <span class="ver" id="ver"></span>
+    <span class="spacer"></span>
+    <a class="gh" id="ghLink" href="https://github.com/vtlinneverdie-max/nulltube" target="_blank" rel="noopener">GitHub ↗</a>
+    <button class="lang" id="langBtn" type="button">
+      <span id="lblZh">中文</span><span>/</span><span id="lblEn">EN</span>
+    </button>
+  </header>
+
+  <div class="wrap">
+    <nav>
+      <button class="on" data-tab="rules" data-i18n="nav.rules"></button>
+      <button data-tab="channels" data-i18n="nav.channels"></button>
+      <button data-tab="guide" data-i18n="nav.guide"></button>
+    </nav>
+
+    <!-- ============ 過濾設定(整合開關與標題關鍵字)============ -->
+    <section class="on" id="tab-rules">
+      <h2 data-i18n="nav.rules"></h2>
+      <p class="hint" data-i18n-html="rules.hint"></p>
+      <div id="rulesBox"></div>
+      <div class="bar"><span class="said" id="rulesSaid"></span></div>
+
+      <h3 class="subhead" id="kwAnchor" data-i18n="nav.keywords"></h3>
+      <p class="hint" data-i18n-html="kw.hint"></p>
+      <div id="kwPageNote"></div>
+      <textarea id="kwText" data-i18n-ph="kw.placeholder"></textarea>
+      <div class="bar">
+        <button class="act primary" id="kwSave" data-i18n="kw.save"></button>
+        <span class="said" id="kwSaid"></span>
+      </div>
+
+      <details class="card" style="margin-top:16px">
+        <summary data-i18n="kw.card.title"></summary>
+        <div class="body" data-i18n-html="kw.card.body"></div>
+      </details>
+    </section>
+
+    <!-- ============ 頻道黑名單 ============ -->
+    <section id="tab-channels">
+      <h2><span data-i18n="nav.channels"></span> <span class="n" id="chCount"></span></h2>
+      <p class="hint" data-i18n-html="ch.hint"></p>
+      <div class="pgs" id="chPages"></div>
+      <div id="chBanner"></div>
+      <div id="chWarn"></div>
+      <div class="tools">
+        <input type="search" id="chSearch" data-i18n-ph="ch.search">
+        <select id="chSort">
+          <option value="added" data-i18n="ch.sort.added"></option>
+          <option value="oldest" data-i18n="ch.sort.oldest"></option>
+          <option value="name" data-i18n="ch.sort.name"></option>
+        </select>
+      </div>
+      <div class="rows" id="chRows"></div>
+      <div class="bar">
+        <button class="act" id="chAll" data-i18n="ch.all"></button>
+        <button class="act" id="chNone" data-i18n="ch.none"></button>
+        <select id="chMoveTo" hidden></select>
+        <button class="act" id="chMove" hidden disabled data-i18n="ch.move"></button>
+        <button class="act danger" id="chDel" disabled data-i18n="ch.del"></button>
+        <span class="said" id="chSaid"></span>
+      </div>
+    </section>
+
+    <!-- ============ 使用說明 ============ -->
+    <section id="tab-guide">
+      <h2 data-i18n="nav.guide"></h2>
+      <p class="hint" data-i18n="guide.hint"></p>
+
+      <details class="card" open>
+        <summary data-i18n="guide.1.title"></summary>
+        <div class="body" data-i18n-html="guide.1.body"></div>
+      </details>
+
+      <details class="card" open>
+        <summary data-i18n="guide.2.title"></summary>
+        <div class="body" data-i18n-html="guide.2.body"></div>
+      </details>
+
+      <details class="card" open>
+        <summary data-i18n="guide.3.title"></summary>
+        <div class="body" id="guide3"></div>
+      </details>
+    </section>
+  </div>
+
+  <script src="../core/i18n.js"></script>
+  <script src="../core/rules.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
