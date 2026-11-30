@@ -43,3 +43,13 @@
 ```bash
 node tests/run-all.js
 ```
+
+## 授權條款
+
+Copyright © 2026 vtlinneverdie-max
+
+本專案採用 [創用 CC 姓名標示－非商業性 4.0 國際（CC BY-NC 4.0）](https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant) 授權條款，完整內容請見 [LICENSE](LICENSE)。
+
+- **可自由使用、修改與散布**（僅限非商業用途）
+- **必須註明原作者版權**（`vtlinneverdie-max`）
+- **禁止任何商業用途**（如需商業授權請另行聯繫作者）
